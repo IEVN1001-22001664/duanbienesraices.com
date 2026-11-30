@@ -234,29 +234,25 @@ html:not(.js) .menu-boton { display: none; }
         display: block; position: static; padding: 0;
         background: none; border: 0; box-shadow: none; animation: none;
     }
-    .menu { flex-direction: row; gap: .15rem; }
+    .menu { flex-direction: row; gap: .4rem; }
+    /* «Soft Lift» (30 nov 2026): cada enlace es una pastilla redondeada con un tinte suave; al pasar el
+       mouse (o con el teclado) sube unos píxeles, el tinte se oscurece un poco y aparece una sombra ligera.
+       La sección en la que se está navegando va en rojo con letra blanca. */
     .menu__enlace {
-        --bloque: var(--rojo);
-        position: relative; isolation: isolate; padding: .55rem .85rem; font-size: .95rem; border-radius: 6px;
-        transition: color .3s cubic-bezier(.22, 1, .36, 1), transform .12s ease;
+        padding: .55rem .9rem; font-size: .95rem; border-radius: 8px;
+        background: rgba(40, 45, 53, .06);
+        transition: transform .35s cubic-bezier(.22, 1, .36, 1), background-color .35s, color .35s, box-shadow .35s;
     }
-    /* Al pasar el mouse (o con el teclado) se arma un bloque rojo: las líneas de arriba y abajo
-       se cierran desde el doble de alto mientras el fondo crece desde el centro; el texto queda blanco.
-       La sección en la que se está navegando se queda con el bloque armado. */
-    .menu__enlace::before {
-        content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 6px;
-        border-block: 2px solid var(--bloque);
-        background: linear-gradient(var(--bloque), var(--bloque)) center / 0 0 no-repeat;
-        opacity: 0; transform: scaleY(2);
-        transition: opacity .3s, transform .3s cubic-bezier(.22, 1, .36, 1), background-size .3s cubic-bezier(.22, 1, .36, 1);
+    .menu__enlace:is(:hover, :focus-visible) {
+        transform: translateY(-4px); color: var(--carbon); background: rgba(40, 45, 53, .11);
+        box-shadow: 0 8px 16px -6px rgba(40, 45, 53, .28);
     }
-    .menu__enlace:is(:hover, :focus-visible), .menu__enlace.es-activa { background: none; color: var(--blanco); }
-    .menu__enlace:is(:hover, :focus-visible, .es-activa)::before { opacity: 1; transform: scaleY(1); background-size: 100% 100%; }
-    /* Al llegar a la página, el bloque de la sección activa se arma con el mismo movimiento */
-    .menu__enlace.es-activa::before { animation: menu-activa .45s cubic-bezier(.22, 1, .36, 1) both; }
-    .menu__enlace.es-activa:hover { --bloque: var(--rojo-oscuro); }
-    /* Al hacer clic el botón se hunde un poco */
-    .menu__enlace:active { transform: scale(.94); }
+    .menu__enlace.es-activa { color: var(--blanco); background: var(--rojo); }
+    .menu__enlace.es-activa:is(:hover, :focus-visible) {
+        color: var(--blanco); background: var(--rojo-oscuro); box-shadow: 0 8px 16px -6px rgba(180, 0, 0, .45);
+    }
+    /* Al hacer clic baja casi a su lugar */
+    .menu__enlace:active { transform: translateY(-1px); transition-duration: .1s; }
     .menu__enlace:focus-visible { outline: 2px solid var(--carbon); outline-offset: 3px; }
     /* Redes en su propia cápsula oscura, separada del menú */
     .redes--encabezado {
@@ -272,14 +268,9 @@ html:not(.js) .menu-boton { display: none; }
     .encabezado__barra { gap: 1rem; }
     .menu__enlace { padding-inline: .7rem; font-size: .92rem; }
 }
-@keyframes menu-activa {
-    from { opacity: 0; transform: scaleY(2); background-size: 0 0; }
-    to { opacity: 1; transform: scaleY(1); background-size: 100% 100%; }
-}
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
-    .menu__enlace, .menu__enlace::before { transition: none; }
-    .menu__enlace.es-activa::before { animation: none; }
-    .menu__enlace:active { transform: none; }
+    .menu__enlace { transition: background-color .2s, color .2s; }
+    .menu__enlace:is(:hover, :focus-visible), .menu__enlace:active { transform: none; }
 }
 
 /* Pestañas: solo la sub-navegación de servicios (ver más abajo) */
