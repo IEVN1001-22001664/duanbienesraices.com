@@ -580,11 +580,40 @@ html:not(.js) .menu-boton { display: none; }
 .testimonios__grupo > li { display: flex; }
 .testimonios__grupo .testimonio__tarjeta { width: 100%; }
 @keyframes testimonios-cinta { to { transform: translateX(-50%); } }
+/* Con JS la mueve main.js ([data-cinta]): se puede arrastrar con el dedo y hay flechas sutiles a los lados
+   (30 nov 2026), translúcidas hasta que el mouse pasa por la cinta. */
+.testimonios.con-js .testimonios__pista { animation: none; }
+.testimonios.con-js .testimonios__ventana { touch-action: pan-y; }
+.testimonios__marco { position: relative; }
+.testimonios__flechas {
+    position: absolute; inset: .5rem 0 1.5rem; z-index: 2; pointer-events: none;
+    display: flex; align-items: center; justify-content: space-between; padding-inline: .35rem;
+}
+.testimonios__flechas[hidden] { display: none; }
+.testimonios__flecha {
+    pointer-events: auto; cursor: pointer; display: grid; place-items: center;
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(40, 45, 53, .1);
+    background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    color: var(--carbon); box-shadow: 0 4px 14px -6px rgba(40, 45, 53, .35); opacity: .7;
+    transition: opacity .25s, background-color .25s, color .25s, border-color .25s, transform .2s;
+}
+.testimonios__flecha .icono { width: 16px; height: 16px; }
+.testimonios__marco:hover .testimonios__flecha, .testimonios__flecha:focus-visible { opacity: 1; }
+.testimonios__flecha:hover { background: var(--rojo); border-color: var(--rojo); color: var(--blanco); }
+.testimonios__flecha:active { transform: scale(.92); }
+.testimonios__flecha:focus-visible { outline: 2px solid var(--carbon); outline-offset: 2px; }
+@media (min-width: 1024px) {
+    .testimonios__flechas { padding-inline: 1.25rem; }
+    .testimonios__flecha { width: 42px; height: 42px; }
+    .testimonios__flecha .icono { width: 18px; height: 18px; }
+}
 @media (min-width: 700px) { .testimonios__pista { --columna: clamp(460px, 44vw, 580px); --segundos: 22s; } }
 @media (prefers-reduced-motion: reduce) {
     .testimonios__ventana { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
     .testimonios__pista { animation: none; padding-inline: var(--margen); }
     .testimonios__grupo[aria-hidden] { display: none; }
+    .testimonios.con-js .testimonios__ventana { touch-action: auto; scroll-behavior: smooth; }
+    .testimonios__flecha { transition: none; }
 }
 
 .carrusel--galeria { margin-top: 3rem; }

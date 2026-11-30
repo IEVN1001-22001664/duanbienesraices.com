@@ -64,16 +64,16 @@ require __DIR__ . '/includes/header.php';
             <h2 class="resultados__titulo" id="titulo-resultados">Propiedades que ya vendimos y rentamos</h2>
         </div>
         <?php // Flechas: main.js las muestra y mueve la cinta una tarjeta (sin JS la cinta corre sola con CSS). ?>
-        <div class="resultados__flechas" hidden>
+        <div class="resultados__flechas" data-cinta-flechas hidden>
             <button class="resultados__flecha" type="button" aria-controls="cinta-resultados" aria-label="Propiedades anteriores" data-cinta-dir="-1"><?= icono('flecha-izq') ?></button>
             <button class="resultados__flecha" type="button" aria-controls="cinta-resultados" aria-label="Siguientes propiedades" data-cinta-dir="1"><?= icono('flecha-der') ?></button>
         </div>
     </div>
     <?php // Cinta infinita: la lista se pinta dos veces y el movimiento recorre exactamente una copia, así el salto no se nota. ?>
-    <div class="resultados__ventana" id="cinta-resultados">
-        <div class="resultados__pista" style="--total: <?= count($resultados) ?>">
+    <div class="resultados__ventana" id="cinta-resultados" data-cinta-ventana>
+        <div class="resultados__pista" data-cinta-pista style="--total: <?= count($resultados) ?>">
             <?php for ($copia = 0; $copia < 2; $copia++): ?>
-                <ul class="resultados__grupo"<?= $copia ? ' aria-hidden="true"' : ' aria-label="Propiedades vendidas y rentadas"' ?>>
+                <ul class="resultados__grupo" data-cinta-grupo<?= $copia ? ' aria-hidden="true"' : ' aria-label="Propiedades vendidas y rentadas"' ?>>
                     <?php foreach ($resultados as $item) {
                         componente('card-resultado', ['item' => $item]);
                     } ?>

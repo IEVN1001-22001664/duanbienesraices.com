@@ -114,22 +114,29 @@ require __DIR__ . '/includes/header.php';
 <?php endif; ?>
 
 <?php if ($testimonios): ?>
-<section class="seccion seccion--gris testimonios" aria-labelledby="titulo-testimonios">
+<section class="seccion seccion--gris testimonios" aria-labelledby="titulo-testimonios" data-cinta>
     <div class="contenedor">
         <h2 class="titulo-seccion" id="titulo-testimonios">Clientes que han confiado en nosotros</h2>
         <p class="subtitulo-seccion">Testimonios reales de clientes que han vendido, comprado o rentado una propiedad con Du’an Bienes Raíces.</p>
     </div>
-    <?php /* Cinta continua de derecha a izquierda: la lista se pinta 2 veces y la animación
-             CSS recorre -50 %. La copia es «inert» (ni teclado ni lector de pantalla). */ ?>
-    <div class="testimonios__ventana">
-        <div class="testimonios__pista" style="--total: <?= count($testimonios) ?>">
-            <?php foreach ([false, true] as $copia): ?>
-                <ul class="testimonios__grupo"<?= $copia ? ' aria-hidden="true" inert' : ' aria-label="Testimonios"' ?>>
-                    <?php foreach ($testimonios as $item) {
-                        componente('testimonio', ['item' => $item]);
-                    } ?>
-                </ul>
-            <?php endforeach; ?>
+    <?php /* Cinta continua de derecha a izquierda: la lista se pinta 2 veces y se recorre una copia
+             (sin JS con una animación CSS; con JS la mueve main.js, igual que Resultados, y aparecen
+             las flechas de los lados). La copia es «inert» (ni teclado ni lector de pantalla). */ ?>
+    <div class="testimonios__marco">
+        <div class="testimonios__ventana" id="cinta-testimonios" data-cinta-ventana>
+            <div class="testimonios__pista" data-cinta-pista style="--total: <?= count($testimonios) ?>">
+                <?php foreach ([false, true] as $copia): ?>
+                    <ul class="testimonios__grupo" data-cinta-grupo<?= $copia ? ' aria-hidden="true" inert' : ' aria-label="Testimonios"' ?>>
+                        <?php foreach ($testimonios as $item) {
+                            componente('testimonio', ['item' => $item]);
+                        } ?>
+                    </ul>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <div class="testimonios__flechas" data-cinta-flechas hidden>
+            <button class="testimonios__flecha" type="button" aria-controls="cinta-testimonios" aria-label="Testimonio anterior" data-cinta-dir="-1"><?= icono('flecha-izq') ?></button>
+            <button class="testimonios__flecha" type="button" aria-controls="cinta-testimonios" aria-label="Siguiente testimonio" data-cinta-dir="1"><?= icono('flecha-der') ?></button>
         </div>
     </div>
     <div class="contenedor">

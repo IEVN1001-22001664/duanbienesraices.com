@@ -269,7 +269,9 @@
     });
 
     /* ---------------------------------------------------------------
-       Resultados comprobados: con JS la cinta se mueve aquí (sin JS, con CSS).
+       Cintas infinitas (Resultados comprobados y Testimonios del inicio): con JS
+       la cinta se mueve aquí (sin JS, con CSS). Cada una marca sus piezas con
+       data-cinta-ventana, -pista, -grupo (la primera copia) y -flechas.
        - Avanza sola a la misma velocidad que la animación CSS (--segundos por tarjeta).
        - Las flechas avanzan o retroceden una tarjeta; se puede arrastrar con el dedo.
        - Se detiene con el mouse encima o con el foco en una tarjeta, y tras usar las
@@ -278,10 +280,10 @@
        - Con «reducir movimiento» queda quieta y las flechas desplazan la ventana.
        --------------------------------------------------------------- */
     $$('[data-cinta]').forEach(function (seccion) {
-        var ventana = $('.resultados__ventana', seccion);
-        var pista = $('.resultados__pista', seccion);
-        var grupo = $('.resultados__grupo', seccion);
-        var flechas = $('.resultados__flechas', seccion);
+        var ventana = $('[data-cinta-ventana]', seccion);
+        var pista = $('[data-cinta-pista]', seccion);
+        var grupo = $('[data-cinta-grupo]', seccion);
+        var flechas = $('[data-cinta-flechas]', seccion);
         if (!ventana || !pista || !grupo || !flechas) return;
         seccion.classList.add('con-js');
         flechas.hidden = false;
