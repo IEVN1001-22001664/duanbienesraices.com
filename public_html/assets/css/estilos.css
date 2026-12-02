@@ -439,7 +439,7 @@ html:not(.js) .menu-boton { display: none; }
 .galeria__pista {
     position: relative;
     list-style: none; margin: 0; padding: 0;
-    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth;
     scrollbar-width: none; aspect-ratio: 4 / 3;
 }
 .galeria__pista::-webkit-scrollbar { display: none; }
@@ -530,7 +530,7 @@ html:not(.js) .menu-boton { display: none; }
 .carrusel__pista {
     position: relative; /* contiene a los .sr-only absolutos; sin esto desbordan la página */
     list-style: none; margin: 0; padding: .5rem 0 1rem;
-    display: flex; gap: 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory;
+    display: flex; gap: 1.5rem; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
     scroll-behavior: smooth; scrollbar-width: none;
 }
 .carrusel__pista::-webkit-scrollbar { display: none; }
@@ -1453,7 +1453,7 @@ label.chip span small { font-size: .8em; font-weight: 600; opacity: .75; }
 .propiedad-card { position: relative; }
 .tarjeta-fotos {
     list-style: none; margin: 0; padding: 0; display: flex; height: 100%;
-    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
 }
 .tarjeta-fotos::-webkit-scrollbar { display: none; }
 .tarjeta-fotos__foto, .tarjeta-fotos__mas { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
@@ -1581,7 +1581,7 @@ label.chip span small { font-size: .8em; font-weight: 600; opacity: .75; }
 .visor-fotos__anterior { left: .75rem; top: 50%; transform: translateY(-50%); }
 .visor-fotos__siguiente { right: .75rem; top: 50%; transform: translateY(-50%); }
 .visor-fotos__contador { position: absolute; z-index: 1; left: 50%; bottom: .9rem; transform: translateX(-50%); padding: .25rem .8rem; border-radius: 99px; background: rgba(0, 0, 0, .6); color: var(--blanco); font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; }
-.ficha__miniaturas { list-style: none; margin-block: .6rem 0; padding: 0 0 .3rem; display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: thin; }
+.ficha__miniaturas { list-style: none; margin-block: .6rem 0; padding: 0 0 .3rem; display: flex; gap: .5rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .ficha__miniaturas li { flex: none; }
 .ficha__miniaturas button { position: relative; display: block; padding: 0; border: 2px solid transparent; border-radius: var(--radio-chico); overflow: hidden; background: var(--gris-claro); cursor: pointer; opacity: .7; transition: opacity .2s, border-color .2s; }
 .ficha__miniaturas button:hover, .ficha__miniaturas button[aria-current="true"] { opacity: 1; border-color: var(--rojo); }
