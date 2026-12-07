@@ -328,6 +328,8 @@ function tokko_normalizar(array $p): ?array
         'geo'            => $geoValida ? [round($lat, 6), round($lng, 6)] : null,
         'slug'           => tokko_slug($titulo) . '-' . $id,
         'descripcion'    => trim(str_replace("\r\n", "\n", (string) ($p['description'] ?? ''))),
+        // Con formato (párrafos y negritas), ya limpia: ver tokko_descripcion_html()
+        'descripcion_html' => tokko_descripcion_html((string) ($p['rich_description'] ?? '')),
         'recamaras'      => $numero($p['suite_amount'] ?? null) ?? $numero($p['room_amount'] ?? null),
         'banos'          => $numero($p['bathroom_amount'] ?? null),
         'medios_banos'   => $numero($p['toilet_amount'] ?? null),
@@ -1000,4 +1002,125 @@ function parrafos_descripcion(string $texto): array
 {
     $texto = (string) preg_replace('/(\p{Ll})\.(\p{Lu})/u', '$1. $2', $texto);
     return array_values(array_filter(array_map('trim', preg_split('/\n\s*\n|\n/u', $texto) ?: []), fn($l) => $l !== ''));
+}
+
+/**
+ * Descripción con formato de Tokko (campo rich_description; 7 dic 2026, a pedido del cliente).
+ * Del HTML que guarda el editor de Tokko solo se conserva la estructura: párrafos, saltos de línea,
+ * negritas, cursivas y listas (cada elemento como una línea «• »). Se descartan todos los atributos
+ * (tamaños de letra, interlineados, colores) y cualquier otra etiqueta: ligas, imágenes, scripts…
+ * El resultado solo contiene <p>, <br>, <strong> y <em>, con el texto escapado; '' si no trae formato.
+ */
+function tokko_descripcion_html(string $html): string
+{
+    $html = trim($html);
+    if ($html === '' || $html === strip_tags($html) || !class_exists('DOMDocument')) {
+        return '';
+    }
+    $doc = new DOMDocument();
+    $previo = libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="UTF-8"><body>' . $html . '</body>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previo);
+    $body = $doc->getElementsByTagName('body')->item(0);
+    if (!$body) {
+        return '';
+    }
+
+    // Se arma un texto con saltos de línea (\n) y marcas de control para negrita (\x01 … \x02) y
+    // cursiva (\x03 … \x04). Cada nodo de texto lleva sus propias marcas, así nunca cruzan una línea.
+    $salida = '';
+    $ignorar = ['script', 'style', 'head', 'title', 'iframe', 'object', 'embed', 'svg', 'math', 'noscript', 'template', 'img', 'video', 'audio', 'select', 'button', 'input', 'textarea'];
+    // Bloques que separan párrafos (línea en blanco) y bloques que solo cambian de línea (el editor de Tokko
+    // pone cada línea en un <div> y las líneas en blanco como <div><br></div>)
+    $parrafo = ['p', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'table', 'pre'];
+    $linea = ['div', 'li', 'tr', 'section', 'article'];
+    // Asegura que la salida termine con al menos $n saltos (no los suma: dos bloques seguidos no dejan hueco)
+    $saltos = function (int $n) use (&$salida): void {
+        if ($salida === '') {
+            return;
+        }
+        $tiene = strlen($salida) - strlen(rtrim($salida, "\n"));
+        if ($tiene < $n) {
+            $salida .= str_repeat("\n", $n - $tiene);
+        }
+    };
+    $recorrer = function (DOMNode $nodo, bool $negrita, bool $cursiva) use (&$recorrer, &$salida, $ignorar, $parrafo, $linea, $saltos): void {
+        foreach ($nodo->childNodes as $hijo) {
+            if ($hijo instanceof DOMText) {
+                // El espacio entre bloques del código HTML no cuenta
+                if (trim($hijo->nodeValue, " \t\n\r\0\x0B\u{00A0}") === '' && ($salida === '' || str_ends_with($salida, "\n"))) {
+                    continue;
+                }
+                // Sin caracteres de control (son las marcas) y con cualquier espacio, tabulador o salto como un espacio
+                $texto = (string) preg_replace('/[\x00-\x1F\x7F\s\x{00A0}]+/u', ' ', $hijo->nodeValue);
+                $texto = htmlspecialchars($texto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $salida .= ($negrita ? "\x01" : '') . ($cursiva ? "\x03" : '') . $texto . ($cursiva ? "\x04" : '') . ($negrita ? "\x02" : '');
+                continue;
+            }
+            if (!$hijo instanceof DOMElement) {
+                continue;
+            }
+            $etiqueta = strtolower($hijo->tagName);
+            if (in_array($etiqueta, $ignorar, true)) {
+                continue;
+            }
+            if ($etiqueta === 'br') {
+                $salida .= "\n";
+                continue;
+            }
+            $estilo = strtolower($hijo->getAttribute('style'));
+            $b = $negrita || in_array($etiqueta, ['b', 'strong', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'], true)
+                || preg_match('/font-weight\s*:\s*(bold|bolder|[6-9]00)/', $estilo);
+            $i = $cursiva || in_array($etiqueta, ['i', 'em'], true) || str_contains(preg_replace('/\s+/', '', $estilo), 'font-style:italic');
+            $n = in_array($etiqueta, $parrafo, true) ? 2 : (in_array($etiqueta, $linea, true) ? 1 : 0);
+            if ($n) {
+                $saltos($n);
+            }
+            if ($etiqueta === 'li') {
+                $salida .= '• ';
+            }
+            $recorrer($hijo, (bool) $b, (bool) $i);
+            if ($n) {
+                $saltos($n);
+            }
+        }
+    };
+    $recorrer($body, false, false);
+
+    // Negritas o cursivas seguidas se unen
+    $salida = str_replace(["\x02\x01", "\x04\x03"], '', $salida);
+    $parrafos = [];
+    $actual = [];
+    foreach (explode("\n", $salida) as $linea) {
+        $linea = (string) preg_replace('/ {2,}/', ' ', $linea);
+        $linea = (string) preg_replace('/^([\x01-\x04]*) +/', '$1', $linea);
+        $linea = trim((string) preg_replace('/ +([\x01-\x04]*)$/', '$1', $linea));
+        if (trim(preg_replace('/[\x01-\x04]/', '', $linea)) === '') {
+            // Línea vacía: cierra el párrafo
+            if ($actual) {
+                $parrafos[] = '<p>' . implode('<br>', $actual) . '</p>';
+                $actual = [];
+            }
+            continue;
+        }
+        $actual[] = $linea;
+    }
+    if ($actual) {
+        $parrafos[] = '<p>' . implode('<br>', $actual) . '</p>';
+    }
+    $resultado = strtr(implode("\n", $parrafos), ["\x01" => '<strong>', "\x02" => '</strong>', "\x03" => '<em>', "\x04" => '</em>']);
+    return descripcion_html_segura($resultado);
+}
+
+/**
+ * Revisión final antes de imprimir la descripción con formato sin escapar: solo pasa si, quitando las
+ * etiquetas permitidas exactas (<p>, <br>, <strong>, <em>, sin atributos), no queda ningún «<».
+ */
+function descripcion_html_segura(string $html): string
+{
+    if ($html === '' || str_contains((string) preg_replace('#</?(?:p|strong|em)>|<br>#', '', $html), '<')) {
+        return '';
+    }
+    return $html;
 }

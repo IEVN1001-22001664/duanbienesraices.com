@@ -29,6 +29,8 @@ $galeria = array_merge($fotos, $planos);
 $portada = portada_propiedad($prop) ?? ($fotos[0]['url'] ?? null);
 $datos = datos_clave($prop, true);
 $parrafos = parrafos_descripcion($prop['descripcion']);
+// Descripción con formato de Tokko (párrafos y negritas), ya limpia al sincronizar; si no hay, el texto plano
+$descripcionHtml = descripcion_html_segura((string) ($prop['descripcion_html'] ?? ''));
 // Video de YouTube cargado en Tokko (campo «Videos» de la propiedad)
 $youtube = youtube_de($prop);
 $urlYoutube = $youtube ? 'https://www.youtube.com/watch?v=' . $youtube : '';
@@ -215,14 +217,18 @@ require dirname(__DIR__) . '/includes/header.php';
         </div>
 
         <div class="ficha__cuerpo">
-                <?php if ($parrafos): ?>
+                <?php if ($descripcionHtml || $parrafos): ?>
                     <section class="ficha__bloque" aria-labelledby="titulo-descripcion">
                         <h2 class="ficha__subtitulo" id="titulo-descripcion">Descripción</h2>
                         <?php /* main.js la corta a 6 líneas y muestra «Ver más» solo si sobra texto; sin JS se ve completa */ ?>
                         <div class="ficha__descripcion" id="ficha-descripcion" data-plegable="6">
-                            <?php foreach ($parrafos as $parrafo): ?>
-                                <p><?= e($parrafo) ?></p>
-                            <?php endforeach; ?>
+                            <?php if ($descripcionHtml): ?>
+                                <?= $descripcionHtml /* solo <p>, <br>, <strong> y <em> con el texto escapado (descripcion_html_segura) */ ?>
+                            <?php else: ?>
+                                <?php foreach ($parrafos as $parrafo): ?>
+                                    <p><?= e($parrafo) ?></p>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </div>
                         <button class="plegable__boton" type="button" aria-expanded="false" aria-controls="ficha-descripcion" hidden>
                             <span data-plegable-texto>Ver más</span> <?= icono('flecha-arriba') ?>

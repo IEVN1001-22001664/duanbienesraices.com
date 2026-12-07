@@ -1612,6 +1612,9 @@ label.chip span small { font-size: .8em; font-weight: 600; opacity: .75; }
 .ficha__bloque { margin-top: 2.5rem; }
 .ficha__subtitulo { font-size: 1.3rem; font-weight: 800; margin: 0 0 1rem; padding-bottom: .5rem; border-bottom: 3px solid var(--rojo); display: inline-block; }
 .ficha__descripcion p { margin: 0 0 .9rem; }
+.ficha__descripcion strong { font-weight: 700; color: var(--carbon); }
+/* Las listas (líneas con <br>) y los títulos en negrita de Tokko van a la izquierda: justificados abren huecos */
+.ficha__descripcion p:is(:has(br), :has(> strong:only-child)) { text-align: left; hyphens: manual; }
 /* Texto largo plegado ([data-plegable="N"]): main.js lo corta a N líneas con un degradado y muestra
    «Ver más / Ver menos» solo si de verdad sobra texto. Sin JS se ve completo. */
 .plegable--cerrado { position: relative; overflow: hidden; }
