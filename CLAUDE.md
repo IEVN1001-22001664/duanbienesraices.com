@@ -205,6 +205,7 @@ El cliente decidió la versión sencilla: **un solo usuario**, sin roles ni cód
 - De los enlaces solo se guarda el sha256 del token. Máximo 5 correos de la cuenta por hora y 1 por minuto. Los enlaces usan `URL_SITIO` (no la cabecera Host).
 - Los correos salen con `mandar_correo()` (`formularios.php`), la misma cuenta SMTP de los formularios; en local sin SMTP se guardan en `data/correos-dev/*-panel-*.txt`.
 - Acceso: guardar `/admin` en favoritos (no enlazarlo en el sitio).
+- **Ver la contraseña** (10 dic 2026, a pedido del cliente): `admin.js` agrega a todo `input[type=password]` del panel (entrar, restablecer y Mi cuenta) un ojo (`.clave__ver`) que la muestra **solo mientras se mantiene presionado** (mouse, dedo, o Espacio/Enter con teclado) y la oculta al soltar, al salir del botón y al enviar el formulario; el foco y el cursor se quedan en el campo. Se oculta el ojo propio de Edge (`::-ms-reveal`).
 
 ### Opcional
 

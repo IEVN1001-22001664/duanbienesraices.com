@@ -326,6 +326,54 @@
         operacion.addEventListener('change', filtrar);
     }
 
+    // --- Ver la contraseña: se muestra solo mientras se mantiene presionado el ojo ----------
+    // (10 dic 2026, a pedido del cliente). Al soltar, salir del botón o enviar el formulario
+    // vuelve a ocultarse. Con teclado: mantener Espacio o Enter sobre el botón.
+    const OJO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        + '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    $$('input[type="password"]').forEach((input) => {
+        const caja = document.createElement('span');
+        caja.className = 'clave';
+        input.before(caja);
+        caja.append(input);
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'clave__ver';
+        boton.innerHTML = OJO;
+        boton.setAttribute('aria-label', 'Mantener presionado para ver la contraseña');
+        boton.setAttribute('aria-pressed', 'false');
+        caja.append(boton);
+
+        const poner = (visible) => {
+            if ((input.type === 'text') === visible) return;
+            // Cambiar el tipo puede mover el cursor: se guarda y se repone
+            const ini = input.selectionStart, fin = input.selectionEnd;
+            input.type = visible ? 'text' : 'password';
+            boton.setAttribute('aria-pressed', String(visible));
+            caja.classList.toggle('es-visible', visible);
+            if (document.activeElement === input && ini !== null) {
+                try { input.setSelectionRange(ini, fin); } catch (e) { /* sin selección */ }
+            }
+        };
+        boton.addEventListener('pointerdown', (ev) => {
+            if (ev.button !== 0) return;
+            ev.preventDefault();               // el foco (y el cursor) se quedan en el campo
+            poner(true);
+            try { boton.setPointerCapture(ev.pointerId); } catch (e) { /* puntero ya no activo */ }
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((tipo) => boton.addEventListener(tipo, () => poner(false)));
+        boton.addEventListener('contextmenu', (ev) => ev.preventDefault());   // pulsación larga en celular
+        boton.addEventListener('click', (ev) => ev.preventDefault());
+        boton.addEventListener('keydown', (ev) => {
+            if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); poner(true); }
+        });
+        boton.addEventListener('keyup', (ev) => {
+            if (ev.key === ' ' || ev.key === 'Enter') poner(false);
+        });
+        boton.addEventListener('blur', () => poner(false));
+        if (input.form) input.form.addEventListener('submit', () => poner(false));
+    });
+
     const form = $('[data-formulario]');
     if (!form) return;
     const seccion = form.dataset.seccion;
