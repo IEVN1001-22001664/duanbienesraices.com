@@ -210,6 +210,8 @@ require dirname(__DIR__) . '/includes/header.php';
                         <ul class="compartir">
                             <li><a href="https://www.facebook.com/sharer/sharer.php?u=<?= e(rawurlencode($urlAbsoluta)) ?>" target="_blank" rel="noopener"><?= icono('facebook') ?> Facebook</a></li>
                             <li><a href="https://api.whatsapp.com/send?text=<?= e(rawurlencode($prop['titulo'] . ' ' . $urlAbsoluta)) ?>" target="_blank" rel="noopener"><?= icono('whatsapp') ?> WhatsApp</a></li>
+                            <?php /* Copia la liga de la ficha (main.js; sin JS no se muestra) */ ?>
+                            <li hidden data-copiar-item><button type="button" data-copiar-enlace="<?= e($urlAbsoluta) ?>"><?= icono('enlace') ?> <span data-copiar-texto>Copiar enlace</span></button></li>
                         </ul>
                     </div>
                 </div>

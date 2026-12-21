@@ -562,6 +562,52 @@
     });
 
     /* ---------------------------------------------------------------
+       Copiar el enlace de la ficha (21 dic 2026, a pedido del cliente).
+       Usa el portapapeles del navegador y, si no está disponible (http o
+       navegadores viejos), un <textarea> temporal. Avisa «¡Enlace copiado!»
+       2.5 s; el aviso se lee en voz alta con aria-live.
+       --------------------------------------------------------------- */
+    $$('[data-copiar-enlace]').forEach(function (boton) {
+        var item = boton.closest('[data-copiar-item]');
+        var texto = $('[data-copiar-texto]', boton);
+        var original = texto.textContent;
+        var temporizador;
+        if (item) item.hidden = false;
+        texto.setAttribute('aria-live', 'polite');
+
+        function copiarRespaldo(valor) {
+            var area = document.createElement('textarea');
+            area.value = valor;
+            area.setAttribute('readonly', '');
+            area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+            document.body.appendChild(area);
+            area.select();
+            area.setSelectionRange(0, valor.length);
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(area);
+            return ok;
+        }
+        function avisar(ok) {
+            clearTimeout(temporizador);
+            texto.textContent = ok ? '¡Enlace copiado!' : 'No se pudo copiar';
+            boton.classList.toggle('es-copiado', ok);
+            temporizador = setTimeout(function () {
+                texto.textContent = original;
+                boton.classList.remove('es-copiado');
+            }, 2500);
+        }
+        boton.addEventListener('click', function () {
+            var valor = boton.getAttribute('data-copiar-enlace');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(valor).then(function () { avisar(true); }, function () { avisar(copiarRespaldo(valor)); });
+            } else {
+                avisar(copiarRespaldo(valor));
+            }
+        });
+    });
+
+    /* ---------------------------------------------------------------
        Banners de código propio (inicio): el documento aislado del <iframe>
        avisa su alto con postMessage y aquí se ajusta el marco. Solo se
        acepta el mensaje si viene de uno de esos marcos.

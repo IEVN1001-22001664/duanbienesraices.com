@@ -1127,8 +1127,10 @@ html.sin-scroll { overflow: hidden; }
 .articulo__portada img { width: 100%; max-height: 560px; object-fit: cover; border-radius: var(--radio); }
 .articulo__pie { padding-block: 2rem var(--espacio-seccion); border-top: 1px solid var(--borde); margin-top: 2rem; }
 .compartir { list-style: none; padding: 0; margin: 0; display: flex; gap: .75rem; flex-wrap: wrap; }
-.compartir a { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border: 2px solid var(--borde); border-radius: 999px; text-decoration: none; font-weight: 700; color: var(--carbon); }
-.compartir a:hover { border-color: var(--rojo); color: var(--rojo); }
+.compartir :is(a, button) { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border: 2px solid var(--borde); border-radius: 999px; text-decoration: none; font: inherit; font-weight: 700; color: var(--carbon); background: none; cursor: pointer; }
+.compartir :is(a, button):hover { border-color: var(--rojo); color: var(--rojo); }
+/* «Copiar enlace»: en verde un momento después de copiar */
+.compartir button.es-copiado { border-color: #1b7f3b; color: #1b7f3b; }
 
 /* Texto largo (artículos, aviso de privacidad) */
 .prosa { font-size: 1.1rem; }
@@ -1712,7 +1714,7 @@ label.chip span small { font-size: .8em; font-weight: 600; opacity: .75; }
 /* «Compartir» queda al pie de la tarjeta cuando esta se estira */
 .ficha__compartir { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--borde); }
 .ficha__compartir p { font-weight: 700; margin: 0 0 .5rem; }
-.ficha__compartir .compartir a { padding: .4rem .85rem; font-size: .9rem; }
+.ficha__compartir .compartir :is(a, button) { padding: .4rem .85rem; font-size: .9rem; }
 .propiedades__grid--3 + .centrado { margin-top: 2rem; }
 
 /* ==========================================================================
