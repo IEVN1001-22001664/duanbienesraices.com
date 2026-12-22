@@ -199,6 +199,31 @@ function url_propiedad(array $prop): string
     return '/propiedades/' . $prop['slug'];
 }
 
+/**
+ * Clave de la liga para colegas (/ficha/{clave}): no revela el id y no se puede adivinar.
+ * El CRM calcula la MISMA clave (src/lib/colleague-link.ts), así que no hace falta conectar los dos
+ * sistemas: sale de TOKKO_API_KEY, que ambos tienen. Si esa llave cambia, las ligas ya enviadas dejan
+ * de abrir. Si se modifica esta fórmula, hay que cambiarla también en el CRM.
+ */
+function clave_colegas(int $id): string
+{
+    return substr(hash_hmac('sha256', 'colegas:' . $id, TOKKO_API_KEY), 0, 24);
+}
+
+/** Propiedad activa que corresponde a una clave de colegas, o null. */
+function propiedad_por_clave_colegas(string $clave): ?array
+{
+    if (!tokko_activo() || !preg_match('/^[a-f0-9]{24}$/', $clave)) {
+        return null;
+    }
+    foreach (tokko_propiedades() as $p) {
+        if (hash_equals(clave_colegas((int) $p['id']), $clave)) {
+            return $p;
+        }
+    }
+    return null;
+}
+
 /** Texto limpio: sin espacios dobles, tabuladores ni saltos de línea. */
 function tokko_texto(mixed $valor): string
 {
@@ -341,6 +366,8 @@ function tokko_normalizar(array $p): ?array
         'plantas'        => $numero($p['floors_amount'] ?? null),
         'condicion'      => in_array($p['property_condition'] ?? '', ['', '---'], true) ? '' : tokko_texto($p['property_condition']),
         'antiguedad'     => is_numeric($p['age'] ?? null) ? (int) $p['age'] : null,
+        // Cuota de mantenimiento; opcional (?? null): las copias anteriores al 22 dic 2026 no la traen
+        'mantenimiento'  => $numero($p['expenses'] ?? null),
         'amenidades'     => $amenidades,
         'fotos'          => $fotos,
         'videos'         => $videos,

@@ -84,6 +84,8 @@ if ($ruta === '/') {
     $ejecutar($web . '/propiedades/index.php');
 } elseif (preg_match('#^/propiedades/([^/]+)$#', $ruta, $m)) {
     $ejecutar($web . '/propiedades/ficha.php', ['slug' => $m[1]]);
+} elseif (preg_match('#^/ficha/([^/]+)$#', $ruta, $m)) {
+    $ejecutar($web . '/propiedades/colegas.php', ['clave' => $m[1]]);
 } elseif ($ruta === '/sitemap.xml') {
     $ejecutar($web . '/sitemap.php');
 } elseif (is_file($web . rtrim($ruta, '/') . '.php')) {

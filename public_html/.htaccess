@@ -67,6 +67,8 @@ RewriteRule ^sitemap\.xml$ sitemap.php [END]
 RewriteRule ^propiedades/$ /propiedades [R=301,L]
 RewriteRule ^propiedades$ propiedades/index.php [END]
 RewriteRule ^propiedades/([^/]+)$ propiedades/ficha.php?slug=$1 [END,QSA,B]
+# Ficha para colegas (sin marca; la liga se copia desde el CRM)
+RewriteRule ^ficha/([^/]+)$ propiedades/colegas.php?clave=$1 [END,QSA,B]
 
 # Con DirectorySlash Off, las demás carpetas (/admin, /servicios) necesitan la diagonal a mano.
 RewriteCond %{REQUEST_FILENAME} -d

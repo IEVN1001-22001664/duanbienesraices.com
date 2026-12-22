@@ -1731,3 +1731,9 @@ label.chip span small { font-size: .8em; font-weight: 600; opacity: .75; }
 main { overflow-x: clip; }
 .aparece--izq { --desde-x: -36px; --desde-y: 0px; }
 .aparece--der { --desde-x: 36px; --desde-y: 0px; }
+
+/* Ficha para colegas (/ficha/{clave}, propiedades/colegas.php): sin encabezado, pie ni contacto */
+.colegas .ficha { padding-top: 1.25rem; }
+.colegas__etiqueta { display: inline-block; margin: 0 0 1rem; padding: .3rem .8rem; border: 1px solid var(--borde); border-radius: var(--radio-chico); font-size: .9rem; color: var(--gris); }
+.colegas__encabezado { margin-top: 1.75rem; }
+.colegas__nota { margin: 2.5rem 0 0; padding: 1rem 1.25rem; border-radius: var(--radio-chico); background: var(--gris-claro); color: var(--gris); font-size: .9rem; }
