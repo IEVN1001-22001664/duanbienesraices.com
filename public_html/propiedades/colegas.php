@@ -82,7 +82,8 @@ $descripcion = $prop ? extracto(implode(' ', $parrafos) ?: $prop['titulo'], 155)
     <link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?= e(asset('css/estilos.css')) ?>">
-    <script>document.documentElement.classList.add('js');</script>
+    <?php /* «intro-vista»: aquí no hay animación de entrada; sin esta clase estilos.css bloquea el desplazamiento en celular */ ?>
+    <script>document.documentElement.classList.add('js', 'intro-vista');</script>
 </head>
 <body class="colegas">
 <main id="contenido">
